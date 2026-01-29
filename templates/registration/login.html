@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block auth_content %}
+<div class="card" style="width: 100%; max-width: 400px; padding: 2.5rem;">
+    <div class="logo" style="justify-content: center; margin-bottom: 2rem;">
+        <i class="fas fa-microchip"></i>
+        <span>ThingLedger</span>
+    </div>
+    <h2 style="text-align: center; margin-bottom: 2rem;">Sign In</h2>
+    <form method="POST">
+        {% csrf_token %}
+        {{ form|crispy }}
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Login</button>
+    </form>
+    <p style="text-align: center; margin-top: 1.5rem; color: var(--text-muted); font-size: 0.875rem;">
+        Don't have an account? <a href="{% url 'register' %}">Signup here</a>
+    </p>
+    <p style="text-align: center; margin-top: 1.5rem; color: var(--text-muted); font-size: 0.875rem;">
+        IoT Inventory & Asset Distribution System
+    </p>
+</div>
+{% endblock %}
+{% block header_title %}Login{% endblock %}

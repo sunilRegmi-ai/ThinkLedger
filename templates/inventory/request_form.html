@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Request Device - ThingLedger{% endblock %}
+
+{% block header_title %}Identify Asset Needs{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <div style="margin-bottom: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem;">
+        <h3>Requesting: {{ device.name }}</h3>
+        <p style="color: var(--text-muted);">S/N: {{ device.serial_number }}</p>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+        <div class="form-group">
+            <label>Requested Quantity (Available: {{ device.available_quantity }})</label>
+            <input type="number" name="quantity" value="1" min="1" max="{{ device.available_quantity }}" required>
+        </div>
+        <div class="form-group">
+            <label>Purpose of Request / Project Name</label>
+            <textarea name="reason" rows="4" placeholder="Briefly explain why you need this sensor..."
+                required></textarea>
+        </div>
+
+        <div
+            style="background: rgba(99, 102, 241, 0.1); border: 1px solid var(--primary); padding: 1rem; border-radius: 0.5rem; margin-bottom: 2rem;">
+            <p style="font-size: 0.875rem;">
+                <i class="fas fa-info-circle"></i> Once submitted, a lab assistant or admin will review your request.
+                You will be notified on your dashboard once approved.
+            </p>
+        </div>
+
+        <div style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-primary">Submit Request</button>
+            <a href="{% url 'device_detail' device.pk %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

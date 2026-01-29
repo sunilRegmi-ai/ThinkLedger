@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Requests - ThingLedger{% endblock %}
+
+{% block header_title %}Pending Asset Requests{% endblock %}
+
+{% block content %}
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Device</th>
+                <th>Student</th>
+                <th>Requested On</th>
+                <th>Qty</th>
+                <th>Reason</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for req in requests %}
+            <tr>
+                <td>{{ req.device.name }}</td>
+                <td>
+                    {{ req.student.get_full_name|default:req.student.username }}
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">{{ req.student.student_id }}</div>
+                </td>
+                <td>{{ req.request_date|date:"M d, Y H:i" }}</td>
+                <td>{{ req.requested_quantity }}</td>
+                <td style="max-width: 300px; font-size: 0.875rem;">{{ req.reason }}</td>
+                <td>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <a href="{% url 'process_request' req.pk 'approve' %}" class="btn btn-primary"
+                            style="padding: 0.25rem 0.75rem; font-size: 0.75rem;">Approve</a>
+                        <a href="{% url 'process_request' req.pk 'reject' %}" class="btn btn-secondary"
+                            style="background: var(--danger); padding: 0.25rem 0.75rem; font-size: 0.75rem;">Reject</a>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 2rem;">No pending requests
+                    at the moment.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}Import Inventory - ThingLedger{% endblock %}
+
+{% block header_title %}Bulk Import Devices{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <p style="margin-bottom: 2rem; color: var(--text-muted);">
+        Upload a CSV file with the following headers: <br>
+        <code>name, category, serial_number, rfid_qr_code, condition, quantity, status</code>
+    </p>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-group">
+            <label>Select CSV File</label>
+            <input type="file" name="csv_file" accept=".csv" required>
+        </div>
+        <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-primary">Start Import</button>
+            <a href="{% url 'inventory_list' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

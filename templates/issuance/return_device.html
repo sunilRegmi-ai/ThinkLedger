@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}Return Device - ThingLedger{% endblock %}
+
+{% block header_title %}Device Return Workflow{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <div style="margin-bottom: 2rem;">
+        <p><strong>Device:</strong> {{ issuance.device.name }}</p>
+        <p><strong>Student:</strong> {{ issuance.student.username }}</p>
+        <p><strong>Issued On:</strong> {{ issuance.issue_date|date:"M d, Y" }}</p>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+        <div class="form-group">
+            <label>Condition on Return</label>
+            <select name="condition_on_return" required>
+                <option value="new">New</option>
+                <option value="good" selected>Good</option>
+                <option value="fair">Fair</option>
+                <option value="poor">Poor</option>
+                <option value="broken">Broken</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Return Notes / Report</label>
+            <textarea name="notes" rows="4" placeholder="Any scratches or issues?"></textarea>
+        </div>
+        <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-primary">Complete Return</button>
+            <a href="{% url 'issuance_list' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

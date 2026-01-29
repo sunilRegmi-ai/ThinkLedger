@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}Issuance #{{ issuance.pk }} - ThingLedger{% endblock %}
+
+{% block header_title %}Issuance Details{% endblock %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem;">
+            <div>
+                <h3>{{ issuance.device.name }}</h3>
+                <span style="color: var(--text-muted);">Issued to {{
+                    issuance.issued_to.get_full_name|default:issuance.issued_to.username }}</span>
+            </div>
+            <span class="status-badge status-{{ issuance.status }}">{{ issuance.get_status_display }}</span>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+            <div>
+                <label>Issue Date</label>
+                <p>{{ issuance.issued_date|date:"F d, Y H:i" }}</p>
+                <br>
+                <label>Due Date</label>
+                <p>{{ issuance.due_date|date:"F d, Y" }}</p>
+            </div>
+            <div>
+                <label>Quantity Issued</label>
+                <p>{{ issuance.quantity_issued }} unit(s)</p>
+                <br>
+                <label>Issued By</label>
+                <p>{{ issuance.issued_by.get_full_name|default:issuance.issued_by.username }}</p>
+
+                {% if issuance.returned_date %}
+                <br>
+                <label>Returned Date</label>
+                <p>{{ issuance.returned_date|date:"F d, Y H:i" }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if issuance.notes %}
+        <hr style="margin: 2rem 0; border: none; border-top: 1px solid var(--border);">
+        <label>Issuance Notes</label>
+        <p>{{ issuance.notes }}</p>
+        {% endif %}
+
+        {% if issuance.return_notes %}
+        <hr style="margin: 2rem 0; border: none; border-top: 1px solid var(--border);">
+        <label>Return Notes</label>
+        <p>{{ issuance.return_notes }}</p>
+        {% endif %}
+
+        {% if issuance.status == 'active' and user.role != 'STUDENT' %}
+        <div style="margin-top: 2rem;">
+            <a href="{% url 'return_device' issuance.pk %}" class="btn btn-primary">Process Return</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h3>Device Info</h3>
+        {% if issuance.device.image %}
+        <img src="{{ issuance.device.image.url }}" alt="{{ issuance.device.name }}"
+            style="width: 100%; border-radius: 0.5rem; margin-bottom: 1rem;">
+        {% else %}
+        <div
+            style="aspect-ratio: 16/9; background: var(--bg-dark); border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+            <i class="fas fa-microchip" style="font-size: 3rem; opacity: 0.2;"></i>
+        </div>
+        {% endif %}
+
+        <label>Serial Number</label>
+        <p>{{ issuance.device.serial_number }}</p>
+        <br>
+        <label>Current Condition</label>
+        <p>{{ issuance.device.get_condition_display }}</p>
+
+        <div style="margin-top: 1.5rem;">
+            <a href="{% url 'device_detail' issuance.device.pk %}" class="btn btn-secondary"
+                style="width: 100%; text-align: center;">View Device</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}Reports - ThingLedger{% endblock %}
+
+{% block header_title %}System Reports{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+    <div class="card">
+        <h3>Inventory Report</h3>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Download a full list of all IoT devices, their
+            status, and locations.</p>
+        <a href="{% url 'export_inventory_csv' %}" class="btn btn-primary"><i class="fas fa-download"></i> Export
+            Inventory CSV</a>
+    </div>
+
+    <div class="card">
+        <h3>Issuance History</h3>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Export all historical borrowing records for
+            analysis.</p>
+        <button class="btn btn-secondary" disabled>Export History (Coming Soon)</button>
+    </div>
+
+    <div class="card">
+        <h3>Student Analytics</h3>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Summary of student borrowing limits and active
+            items.</p>
+        <button class="btn btn-secondary" disabled>Generate PDF Summary</button>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - ThingLedger{% endblock %}
+
+{% block header_title %}Dashboard Overview{% endblock %}
+
+{% block content %}
+<!-- Notifications Area -->
+{% if notifications %}
+<div class="card" style="margin-bottom: 2rem; border-left: 4px solid var(--warning);">
+    <h4 style="margin-bottom: 0.5rem;"><i class="fas fa-bell"></i> Recent Notifications</h4>
+    <ul style="list-style: none; padding: 0;">
+        {% for note in notifications %}
+        <li style="padding: 0.5rem 0; border-bottom: 1px solid var(--border); font-size: 0.875rem;">
+            {{ note.message }} <small style="color: var(--text-muted);">({{ note.created_at|timesince }} ago)</small>
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<div class="stats-grid">
+    <div class="card stat-card">
+        <span class="stat-label">Total Stock</span>
+        <span class="stat-value">{{ total_stock }}</span>
+        <i class="fas fa-warehouse"
+            style="position: absolute; right: 1.5rem; bottom: 1.5rem; font-size: 3rem; opacity: 0.1;"></i>
+    </div>
+    <div class="card stat-card">
+        <span class="stat-label">Available Items</span>
+        <span class="stat-value text-success">{{ available_devices }}</span>
+        <i class="fas fa-check-circle"
+            style="position: absolute; right: 1.5rem; bottom: 1.5rem; font-size: 3rem; opacity: 0.1;"></i>
+    </div>
+    <div class="card stat-card">
+        <span class="stat-label">Active Loans</span>
+        <span class="stat-value" style="color: var(--info);">{{ issued_devices }}</span>
+        <i class="fas fa-hand-holding"
+            style="position: absolute; right: 1.5rem; bottom: 1.5rem; font-size: 3rem; opacity: 0.1;"></i>
+    </div>
+    <div class="card stat-card">
+        <span class="stat-label">Pending Requests</span>
+        <span class="stat-value text-warning">{{ pending_requests }}</span>
+        <i class="fas fa-clock"
+            style="position: absolute; right: 1.5rem; bottom: 1.5rem; font-size: 3rem; opacity: 0.1;"></i>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem;">
+    <!-- Waitlist / Queue -->
+    <div class="card">
+        <h3 style="margin-bottom: 1rem;">Pending Waitlist Queue</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Device</th>
+                    <th>Qty</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for req in pending_queue %}
+                <tr>
+                    <td>{{ req.student.username }}</td>
+                    <td>{{ req.device.name }}</td>
+                    <td>{{ req.requested_quantity }}</td>
+                    <td>{{ req.request_date|date:"M d" }}</td>
+                    <td><a href="{% url 'manage_requests' %}"
+                            style="font-size: 0.75rem; color: var(--primary);">Review</a></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 1rem;">No one in
+                        queue.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Category Stats -->
+    <div class="card">
+        <h3 style="margin-bottom: 1rem;">Category Distribution</h3>
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+            {% for cat in categories %}
+            <div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                    <span>{{ cat.name }}</span>
+                    <span>{{ cat.device_count }}</span>
+                </div>
+                <div style="height: 8px; background: var(--bg-dark); border-radius: 4px; overflow: hidden;">
+                    <div
+                        style="height: 100%; width: {% widthratio cat.device_count total_types|default:1 100 %}%; background: var(--primary);">
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem;">
+    <div class="card">
+        <h3 style="margin-bottom: 1rem;">Device Health</h3>
+        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+            {% for stat in condition_stats %}
+            <div style="display: flex; justify-content: space-between;">
+                <span style="text-transform: capitalize;">{{ stat.condition }}</span>
+                <span class="status-badge" style="background: var(--bg-dark);">{{ stat.count }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-bottom: 1rem;">Most Active Devices</h3>
+        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+            {% for dev in most_used %}
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 0.875rem;">{{ dev.name }}</span>
+                <span style="color: var(--primary); font-weight: 600;">{{ dev.issuance_count }} loans</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-bottom: 1rem;">Quick Actions</h3>
+        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+            <a href="{% url 'device_add' %}" class="btn btn-primary" style="text-align: center; font-size: 0.875rem;">+
+                Add Device</a>
+            <a href="{% url 'issue_device' %}" class="btn btn-secondary"
+                style="text-align: center; font-size: 0.875rem;">Process Loan</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

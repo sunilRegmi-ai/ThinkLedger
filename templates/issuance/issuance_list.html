@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}Issuances - ThingLedger{% endblock %}
+
+{% block header_title %}Issuance History{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <form method="GET" style="display: flex; gap: 0.5rem; flex: 1; max-width: 400px;">
+            <input type="text" name="q" placeholder="Search device, student..." value="{{ request.GET.q }}">
+            <select name="status" style="max-width: 150px;">
+                <option value="">All Status</option>
+                <option value="active" {% if request.GET.status == 'active' %}selected{% endif %}>Active</option>
+                <option value="returned" {% if request.GET.status == 'returned' %}selected{% endif %}>Returned</option>
+                <option value="overdue" {% if request.GET.status == 'overdue' %}selected{% endif %}>Overdue</option>
+            </select>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i></button>
+        </form>
+        {% if user.role != 'STUDENT' %}
+        <a href="{% url 'issue_device' %}" class="btn btn-primary"><i class="fas fa-plus"></i> Issue Device</a>
+        {% endif %}
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Device</th>
+                <th>Qty</th>
+                <th>Issued To</th>
+                <th>Issue Date</th>
+                <th>Due Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for iss in issuances %}
+            <tr>
+                <td>{{ iss.device.name }}</td>
+                <td>{{ iss.quantity_issued }}</td>
+                <td>{{ iss.issued_to.username }}</td>
+                <td>{{ iss.issued_date|date:"M d, Y" }}</td>
+                <td>{{ iss.due_date|date:"M d, Y" }}</td>
+                <td>
+                    <span class="status-badge status-{{ iss.status }}">
+                        {{ iss.get_status_display }}
+                    </span>
+                </td>
+                <td>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <a href="{% url 'issuance_detail' iss.pk %}" title="View Details"><i class="fas fa-eye"
+                                style="color: var(--info);"></i></a>
+
+                        {% if iss.status == 'active' and user.role != 'STUDENT' %}
+                        <a href="{% url 'return_device' iss.pk %}" title="Process Return"><i class="fas fa-undo"
+                                style="color: var(--primary);"></i></a>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">No issuances found.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if is_paginated %}
+    <div style="margin-top: 2rem; display: flex; justify-content: center; gap: 0.5rem;">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-secondary">Previous</a>
+        {% endif %}
+        <span style="align-self: center;">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}" class="btn btn-secondary">Next</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

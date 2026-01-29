@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Students - ThingLedger{% endblock %}
+
+{% block header_title %}Student Directory{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: flex-end; margin-bottom: 1.5rem;">
+        {% if user.role == 'ADMIN' %}
+        <a href="{% url 'add_user' %}" class="btn btn-primary"><i class="fas fa-user-plus"></i> Add Student</a>
+        {% endif %}
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Student ID</th>
+                <th>Email</th>
+                <th>Active Items</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in users %}
+            <tr>
+                <td>{{ student.get_full_name|default:student.username }}</td>
+                <td>{{ student.student_id|default:"-" }}</td>
+                <td>{{ student.email }}</td>
+                <td>{{ student.active_borrow_count }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 2rem;">No students
+                    registered.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

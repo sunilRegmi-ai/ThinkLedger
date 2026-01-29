@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Dashboard - ThingLedger{% endblock %}
+
+{% block header_title %}My Asset Dashboard{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+    <div class="card stat-card">
+        <span class="stat-label">Total Sensors</span>
+        <span class="stat-value text-info">{{ total_sensors }}</span>
+        <i class="fas fa-microchip"
+            style="position: absolute; right: 1.5rem; bottom: 1.5rem; font-size: 3rem; opacity: 0.1;"></i>
+    </div>
+    <div class="card stat-card">
+        <span class="stat-label">Available for Borrow</span>
+        <span class="stat-value text-success">{{ available_devices }}</span>
+        <i class="fas fa-check-circle"
+            style="position: absolute; right: 1.5rem; bottom: 1.5rem; font-size: 3rem; opacity: 0.1;"></i>
+    </div>
+    <div class="card stat-card">
+        <span class="stat-label">My Active Loans</span>
+        <span class="stat-value" style="color: var(--primary);">{{ my_borrowed.count }}</span>
+        <i class="fas fa-hand-holding"
+            style="position: absolute; right: 1.5rem; bottom: 1.5rem; font-size: 3rem; opacity: 0.1;"></i>
+    </div>
+    <div class="card stat-card">
+        <span class="stat-label">My Overdue Items</span>
+        <span class="stat-value text-danger">{{ overdue_my }}</span>
+        <i class="fas fa-exclamation-triangle"
+            style="position: absolute; right: 1.5rem; bottom: 1.5rem; font-size: 3rem; opacity: 0.1;"></i>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+    <div class="card">
+        <h3 style="margin-bottom: 1rem;">My Borrowed Items</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Device</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for iss in my_borrowed %}
+                <tr>
+                    <td>{{ iss.device.name }}</td>
+                    <td class="{% if iss.due_date < now %}text-danger{% endif %}">{{ iss.due_date|date:"M d, Y" }}</td>
+                    <td><span class="status-badge status-{{ iss.status }}">{{ iss.get_status_display }}</span></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" style="text-align: center; color: var(--text-muted); padding: 2rem;">No active
+                        loans.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-bottom: 1rem;">My Requests</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Device</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for req in my_requests %}
+                <tr>
+                    <td>{{ req.device.name }}</td>
+                    <td>{{ req.request_date|date:"M d, Y" }}</td>
+                    <td>
+                        <span class="status-badge"
+                            style="background: {% if req.status == 'pending' %}var(--warning){% elif req.status == 'approved' %}var(--success){% else %}var(--danger){% endif %}; color: white;">
+                            {{ req.get_status_display }}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" style="text-align: center; color: var(--text-muted); padding: 2rem;">No requests.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div style="margin-top: 1rem; text-align: center;">
+            <a href="{% url 'inventory_list' %}" class="btn btn-primary">Browse & Request</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

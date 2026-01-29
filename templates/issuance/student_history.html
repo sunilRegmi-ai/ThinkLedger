@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}History: {{ student.username }} - ThingLedger{% endblock %}
+
+{% block header_title %}Student Issuance History{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="margin-bottom: 2rem;">
+        <h3>{{ student.get_full_name|default:student.username }}</h3>
+        <p style="color: var(--text-muted);">{{ student.email }}</p>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Device</th>
+                <th>Issue Date</th>
+                <th>Return Date</th>
+                <th>Status</th>
+                <th>Details</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for iss in issuances %}
+            <tr>
+                <td>{{ iss.device.name }}</td>
+                <td>{{ iss.issued_date|date:"M d, Y" }}</td>
+                <td>{{ iss.returned_date|date:"M d, Y"|default:"-" }}</td>
+                <td>
+                    <span class="status-badge status-{{ iss.status }}">
+                        {{ iss.get_status_display }}
+                    </span>
+                </td>
+                <td>
+                    <a href="{% url 'issuance_detail' iss.pk %}" class="btn btn-secondary"
+                        style="font-size: 0.75rem;">View</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 2rem;">No issuance history
+                    found for this student.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div style="margin-top: 2rem;">
+        <a href="{% url 'user_list' %}" class="btn btn-secondary">Back to Users</a>
+    </div>
+</div>
+{% endblock %}

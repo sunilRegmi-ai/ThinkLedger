@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Issue Device - ThingLedger{% endblock %}
+
+{% block header_title %}Issue Device{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <form method="POST" id="issuanceForm">
+        {% csrf_token %}
+        <div class="form-group">
+            <p class="text-muted">Issue one or more units of a device to a student. Only available stock is shown.
+            </p>
+        </div>
+
+        <div id="availableQtyHint"
+            style="display: none; padding: 0.75rem; background: var(--bg-dark); border-radius: 0.5rem; margin-bottom: 1rem; border-left: 4px solid var(--primary);">
+            <i class="fas fa-info-circle" style="color: var(--primary);"></i>
+            <span id="qtyText" style="margin-left: 0.5rem; font-weight: 500;"></span>
+        </div>
+
+        {{ form|crispy }}
+
+        <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-primary">Process Issuance</button>
+            <a href="{% url 'issuance_list' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const deviceSelect = document.querySelector('select[name="device"]');
+        const quantityInput = document.querySelector('input[name="quantity_issued"]');
+        const hintBox = document.getElementById('availableQtyHint');
+        const hintText = document.getElementById('qtyText');
+
+        function updateHint() {
+            const selectedOption = deviceSelect.options[deviceSelect.selectedIndex];
+            if (selectedOption && selectedOption.value) {
+                const text = selectedOption.text;
+                const match = text.match(/(\d+) available/);
+                if (match) {
+                    const available = match[1];
+                    hintText.textContent = `Selection: ${available} units currently in stock.`;
+                    hintBox.style.display = 'block';
+                    quantityInput.max = available;
+                    quantityInput.min = 1;
+                    if (parseInt(quantityInput.value) > parseInt(available)) {
+                        quantityInput.value = available;
+                    }
+                }
+            } else {
+                hintBox.style.display = 'none';
+            }
+        }
+
+        deviceSelect.addEventListener('change', updateHint);
+        updateHint(); // Initial check
+    });
+</script>
+{% endblock %}
